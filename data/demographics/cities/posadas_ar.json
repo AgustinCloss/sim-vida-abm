@@ -1,0 +1,8 @@
+{
+  "city_id": "posadas_ar",
+  "name": "Posadas",
+  "country_code": "AR",
+  "origin_weights": {
+    "hispanic_es": 1.0
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "origin_id": "hispanic_es",
+  "label": "Hispano",
+  "given_names": {
+    "M": {
+      "classic": [{ "name": "Carlos", "weight": 30 }, { "name": "Jorge", "weight": 24 }],
+      "mid": [{ "name": "Martín", "weight": 26 }, { "name": "Diego", "weight": 22 }],
+      "modern": [{ "name": "Lucas", "weight": 32 }, { "name": "Tomás", "weight": 27 }]
+    },
+    "F": {
+      "classic": [{ "name": "María", "weight": 32 }, { "name": "Marta", "weight": 20 }],
+      "mid": [{ "name": "Laura", "weight": 25 }, { "name": "Valeria", "weight": 21 }],
+      "modern": [{ "name": "Camila", "weight": 30 }, { "name": "Martina", "weight": 28 }]
+    }
+  },
+  "surnames": [
+    { "name": "Gómez", "weight": 35 },
+    { "name": "Fernández", "weight": 30 },
+    { "name": "Acosta", "weight": 18 },
+    { "name": "Benítez", "weight": 20 }
+  ]
+}

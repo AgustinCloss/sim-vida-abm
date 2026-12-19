@@ -1,0 +1,13 @@
+{
+  "country_code": "AR",
+  "second_name_prob": 0.2,
+  "heritage_mode": "paternal_optional_maternal",
+  "maternal_surname_prob": 0.15,
+  "joiner": " ",
+  "fallback_origin_id": "hispanic_es",
+  "era_bands": [
+    { "era": "classic", "from_year": 1900, "to_year": 1969 },
+    { "era": "mid", "from_year": 1970, "to_year": 1999 },
+    { "era": "modern", "from_year": 2000, "to_year": 2100 }
+  ]
+}
