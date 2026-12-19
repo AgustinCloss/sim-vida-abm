@@ -3,7 +3,9 @@
   "name": "Posadas",
   "country_code": "AR",
   "origin_weights": {
-    "hispanic_es": 0.65,
-    "italian": 0.35
+    "hispanic_es": 0.42,
+    "italian": 0.20,
+    "guarani_regional": 0.22,
+    "central_european": 0.16
   }
 }

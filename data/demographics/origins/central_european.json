@@ -1,0 +1,24 @@
+{
+  "origin_id": "central_european",
+  "label": "Centroeuropea (Alemán / Polaco / Ucraniano)",
+  "given_names": {
+    "M": {
+      "classic": [{ "name": "Alfredo", "weight": 26 }, { "name": "Ernesto", "weight": 22 }, { "name": "Enrique", "weight": 20 }],
+      "mid": [{ "name": "Walter", "weight": 24 }, { "name": "Norberto", "weight": 20 }, { "name": "Christian", "weight": 22 }],
+      "modern": [{ "name": "Tobías", "weight": 30 }, { "name": "Lucas", "weight": 28 }, { "name": "Julián", "weight": 25 }]
+    },
+    "F": {
+      "classic": [{ "name": "Inés", "weight": 26 }, { "name": "Berta", "weight": 20 }, { "name": "Elsa", "weight": 18 }],
+      "mid": [{ "name": "Andrea", "weight": 25 }, { "name": "Patricia", "weight": 22 }, { "name": "Sandra", "weight": 20 }],
+      "modern": [{ "name": "Julieta", "weight": 32 }, { "name": "Agustina", "weight": 28 }, { "name": "Emilia", "weight": 26 }]
+    }
+  },
+  "surnames": [
+    { "name": "Schuster", "weight": 24 },
+    { "name": "Kowalski", "weight": 22 },
+    { "name": "Nowak", "weight": 20 },
+    { "name": "Pross", "weight": 18 },
+    { "name": "Weber", "weight": 25 },
+    { "name": "Tkachuk", "weight": 16 }
+  ]
+}

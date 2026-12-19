@@ -1,0 +1,9 @@
+{
+  "traits": {
+    "extrovertido": { "social_decay_mult": 1.25, "chat_gain_mult": 1.25, "romance_mult": 1.1 },
+    "solitario": { "social_decay_mult": 0.65, "chat_gain_mult": 0.85, "romance_mult": 0.85 },
+    "romantico": { "social_decay_mult": 1.0, "chat_gain_mult": 1.1, "romance_mult": 1.45 },
+    "ambicioso": { "social_decay_mult": 0.95, "chat_gain_mult": 1.0, "romance_mult": 0.95 },
+    "gruñon": { "social_decay_mult": 1.0, "chat_gain_mult": 0.8, "romance_mult": 0.8 }
+  }
+}

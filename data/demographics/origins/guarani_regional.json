@@ -1,0 +1,24 @@
+{
+  "origin_id": "guarani_regional",
+  "label": "Guaraní / Regional Litoral",
+  "given_names": {
+    "M": {
+      "classic": [{ "name": "Ramón", "weight": 34 }, { "name": "Rubén", "weight": 26 }, { "name": "Hugo", "weight": 22 }],
+      "mid": [{ "name": "Gustavo", "weight": 28 }, { "name": "Javier", "weight": 24 }, { "name": "Darío", "weight": 20 }],
+      "modern": [{ "name": "Ian", "weight": 30 }, { "name": "Nahuel", "weight": 28 }, { "name": "Bautista", "weight": 26 }]
+    },
+    "F": {
+      "classic": [{ "name": "Norma", "weight": 30 }, { "name": "Mirta", "weight": 24 }, { "name": "Gladys", "weight": 22 }],
+      "mid": [{ "name": "Claudia", "weight": 26 }, { "name": "Silvia", "weight": 22 }, { "name": "Liliana", "weight": 20 }],
+      "modern": [{ "name": "Mía", "weight": 32 }, { "name": "Alma", "weight": 28 }, { "name": "Catalina", "weight": 24 }]
+    }
+  },
+  "surnames": [
+    { "name": "Vera", "weight": 32 },
+    { "name": "Cabral", "weight": 28 },
+    { "name": "Insfrán", "weight": 22 },
+    { "name": "Fleitas", "weight": 20 },
+    { "name": "Amarilla", "weight": 19 },
+    { "name": " Ayala", "weight": 17 }
+  ]
+}

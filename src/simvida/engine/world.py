@@ -1,11 +1,14 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+import json
+from pathlib import Path
 import random
 
 from simvida.demographics.sampler import DemographicSampler
 from simvida.engine.city import Place, build_default_city
 from simvida.engine.policies import utility_choose_action
+from simvida.engine.relationships import RelationshipGraph
 from simvida.events import SimEvent
 
 SLOTS = ("mañana", "tarde", "noche")
@@ -18,6 +21,9 @@ class Agent:
     sex: str
     birth_year: int
     origin_id: str
+    trait: str = "extrovertido"
+    fav_food: str = "chipa"
+    fav_music: str = "rock"
     location: str = "casa"
     money: float = 250.0
     energy: float = 80.0
@@ -33,6 +39,19 @@ class Agent:
         self.money = max(0.0, self.money)
 
 
+def _compatibility(a: Agent, b: Agent) -> float:
+    score = 0.45
+    if a.fav_food == b.fav_food:
+        score += 0.25
+    if a.fav_music == b.fav_music:
+        score += 0.25
+    if a.trait == b.trait:
+        score += 0.15
+    if {a.trait, b.trait} == {"gruñon", "extrovertido"}:
+        score -= 0.25
+    return max(-0.6, min(1.0, score))
+
+
 def _apply_action(agent: Agent, action: str) -> str:
     if action == "dormir":
         agent.energy += 40
@@ -44,8 +63,8 @@ def _apply_action(agent: Agent, action: str) -> str:
         if agent.money >= cost:
             agent.money -= cost
             agent.hunger -= 45
-            agent.mood += 10
-            msg = f"{agent.name} comió algo rico (-${cost:.0f})."
+            agent.mood += 12
+            msg = f"{agent.name} comió {agent.fav_food} (-${cost:.0f})."
         else:
             agent.hunger -= 10
             agent.mood -= 8
@@ -71,7 +90,7 @@ def _apply_action(agent: Agent, action: str) -> str:
         agent.mood += 15
         agent.energy -= 15
         agent.hunger += 12
-        msg = f"{agent.name} salió a despejarse."
+        msg = f"{agent.name} salió escuchando {agent.fav_music}."
     else:
         msg = f"{agent.name} no supo qué hacer ({action})."
 
@@ -83,17 +102,47 @@ def _apply_action(agent: Agent, action: str) -> str:
 class World:
     city_id: str
     sampler: DemographicSampler
+    catalog_dir: Path | None = None
     seed: int = 42
-    npc_count: int = 18
+    npc_count: int = 20
     year: int = 2026
     day: int = 1
     slot_idx: int = 0
     places: dict[str, Place] = field(default_factory=build_default_city)
+    relations: RelationshipGraph = field(default_factory=RelationshipGraph)
     player: Agent = field(init=False)
     npcs: list[Agent] = field(init=False)
     rng: random.Random = field(init=False)
+    traits: list[str] = field(init=False)
+    foods: list[str] = field(init=False)
+    music: list[str] = field(init=False)
+
+    def _load_catalog(self) -> None:
+        default_traits = ["extrovertido", "solitario", "romantico", "ambicioso", "gruñon"]
+        default_foods = ["chipa", "asado", "empanadas", "milanesas"]
+        default_music = ["rock", "pop", "folklore", "electronica"]
+
+        if not self.catalog_dir:
+            self.traits, self.foods, self.music = default_traits, default_foods, default_music
+            return
+
+        traits_path = self.catalog_dir / "traits.json"
+        tastes_path = self.catalog_dir / "tastes.json"
+        if traits_path.exists():
+            raw_t = json.loads(traits_path.read_text(encoding="utf-8"))
+            self.traits = list(raw_t.get("traits", {}).keys()) or default_traits
+        else:
+            self.traits = default_traits
+
+        if tastes_path.exists():
+            raw_s = json.loads(tastes_path.read_text(encoding="utf-8"))
+            self.foods = list(raw_s.get("foods", [])) or default_foods
+            self.music = list(raw_s.get("music", [])) or default_music
+        else:
+            self.foods, self.music = default_foods, default_music
 
     def __post_init__(self) -> None:
+        self._load_catalog()
         self.rng = random.Random(self.seed)
         place_ids = list(self.places.keys())
 
@@ -106,6 +155,9 @@ class World:
             sex=p_sex,
             birth_year=p_birth,
             origin_id=p_gen.primary_origin_id,
+            trait=self.rng.choice(self.traits),
+            fav_food=self.rng.choice(self.foods),
+            fav_music=self.rng.choice(self.music),
             location="casa",
         )
 
@@ -121,6 +173,9 @@ class World:
                     sex=sex,
                     birth_year=birth_year,
                     origin_id=gen.primary_origin_id,
+                    trait=self.rng.choice(self.traits),
+                    fav_food=self.rng.choice(self.foods),
+                    fav_music=self.rng.choice(self.music),
                     location=self.rng.choice(place_ids),
                     money=self.rng.uniform(80.0, 400.0),
                     energy=self.rng.uniform(40.0, 95.0),
@@ -158,11 +213,26 @@ class World:
             target_place, action = utility_choose_action(npc, self.places, self.rng)
             npc.location = target_place
             _apply_action(npc, action)
-            # Solo mostramos en el chat lo que pasa donde está el jugador
-            if npc.location == self.player.location:
-                events.append(
-                    SimEvent(day, slot, "npc", f"En {self.current_place.name}, {npc.name} se puso a {action}.")
-                )
+
+        # Encuentros autónomos entre NPCs que coinciden en un lugar
+        by_place: dict[str, list[Agent]] = {}
+        for npc in self.npcs:
+            by_place.setdefault(npc.location, []).append(npc)
+
+        for place_id, group in by_place.items():
+            if len(group) < 2:
+                continue
+            a, b = self.rng.sample(group, 2)
+            if self.rng.random() < 0.35:
+                compat = _compatibility(a, b)
+                flirt = (a.trait == "romantico" or b.trait == "romantico") and self.rng.random() < 0.25
+                self.relations.adjust_chat(a.agent_id, b.agent_id, compat, flirt=flirt)
+                if place_id == self.player.location:
+                    tag = "coquetearon" if flirt else "charlaron"
+                    events.append(SimEvent(day, slot, "npc", f"{a.name} y {b.name} {tag} en {self.places[place_id].name}."))
+
+        for npc in self.npcs_at(self.player.location)[:3]:
+            events.append(SimEvent(day, slot, "npc", f"Ves a {npc.name} ({npc.trait}) acá."))
         return events
 
     def step_player(self, command: str) -> list[SimEvent]:
@@ -181,21 +251,28 @@ class World:
             else:
                 events.append(SimEvent(day, slot, "warning", "No podés ir directo ahí desde acá."))
                 return events
-        elif command.startswith("charlar:"):
-            npc_id = command.split(":", 1)[1]
+        elif command.startswith(("charlar:", "coquetear:", "avanzar:")):
+            verb, npc_id = command.split(":", 1)
             target = next((n for n in self.npcs_at(p.location) if n.agent_id == npc_id), None)
             if not target:
                 events.append(SimEvent(day, slot, "warning", "Esa persona ya no está acá."))
                 return events
-            p.social += 18
-            p.mood += 10
-            p.energy -= 8
-            p.hunger += 6
-            target.social += 12
-            target.mood += 6
-            p.clamp()
-            target.clamp()
-            events.append(SimEvent(day, slot, "social", f"Charlaste un buen rato con {target.name}."))
+
+            if verb == "avanzar":
+                ok, msg = self.relations.try_advance_romance(p.agent_id, target.agent_id)
+                events.append(SimEvent(day, slot, "romance" if ok else "social", f"{target.name}: {msg}"))
+            else:
+                flirt = verb == "coquetear"
+                compat = _compatibility(p, target)
+                da, _ = self.relations.adjust_chat(p.agent_id, target.agent_id, compat, flirt=flirt)
+                p.social += 16 if not flirt else 12
+                p.mood += 10 if da >= 0 else -8
+                p.energy -= 8
+                p.hunger += 6
+                p.clamp()
+                label = self.relations.label_for(p.agent_id, target.agent_id)
+                verbo_txt = "coqueteaste con" if flirt else "charlaste con"
+                events.append(SimEvent(day, slot, "social", f"{verbo_txt.capitalize()} {target.name} ({label}, Δamistad {da:+.1f})."))
         else:
             msg = _apply_action(p, command)
             events.append(SimEvent(day, slot, "action", msg))
