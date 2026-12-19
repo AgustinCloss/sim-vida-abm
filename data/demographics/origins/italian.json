@@ -1,0 +1,23 @@
+{
+  "origin_id": "italian",
+  "label": "Italiana",
+  "given_names": {
+    "M": {
+      "classic": [{ "name": "Antonio", "weight": 30 }, { "name": "José", "weight": 26 }],
+      "mid": [{ "name": "Marcelo", "weight": 25 }, { "name": "Gabriel", "weight": 22 }],
+      "modern": [{ "name": "Mateo", "weight": 35 }, { "name": "Valentino", "weight": 22 }]
+    },
+    "F": {
+      "classic": [{ "name": "Elena", "weight": 28 }, { "name": "Rosa", "weight": 22 }],
+      "mid": [{ "name": "Carolina", "weight": 24 }, { "name": "Lucía", "weight": 22 }],
+      "modern": [{ "name": "Sofía", "weight": 34 }, { "name": "Valentina", "weight": 28 }]
+    }
+  },
+  "surnames": [
+    { "name": "Rossi", "weight": 40 },
+    { "name": "Ferrari", "weight": 30 },
+    { "name": "Bianchi", "weight": 24 },
+    { "name": "Romano", "weight": 26 },
+    { "name": "Colombo", "weight": 18 }
+  ]
+}
